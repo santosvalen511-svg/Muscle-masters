@@ -1,0 +1,181 @@
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local Window = Library.CreateLib("Private Hiichill", "DarkTheme'')
+
+local Tab = Window:NewTab("farm")
+
+local Section = Tab:NewSection("auto lift)
+Section:UpdateSection("edi wow")
+
+local Window = Hiichill:CreateWindow({
+   Name = "private. Hiichill",
+   LoadingTitle = "Loading Muscle Master Script...",
+   LoadingSubtitle = "by Assistant",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "MuscleMaster_Config",
+      FileName = "MainConfig"
+   },
+   KeySystem = false
+})
+
+-- Variables
+getgenv().AutoFarm = false
+getgenv().AutoGlitch = false
+getgenv().AutoGlitchV2 = false
+getgenv().AutoRebirth = false
+getgenv().AntiAFK = false
+getgenv().AutoKill = false
+getgenv().AutoEgg = false
+getgenv().AutoSell = false
+getgenv().AutoSpin = false
+getgenv().SelectedEgg = "Common Pets Lucky"
+getgenv().SelectedPlayer = ""
+
+-- [ TABS ] --
+local MainTab = Window:CreateTab("Main", 4483362458)
+local PlayerTab = Window:CreateTab("Player", 4483362458)
+local MiscTab = Window:CreateTab("Misc", 4483362458)
+local QuestTab = Window:CreateTab("Quest", 4483362458)
+local SettingsTab = Window:CreateTab("Settings", 4483362458)
+
+-- [ MAIN TAB ] --
+MainTab:CreateToggle({
+   Name = "Auto Farm (All Exercises)",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AutoFarm = Value
+      task.spawn(function()
+         while getgenv().AutoFarm do
+            -- Melakukan simulasi klik/angkat beban untuk semua alat
+            local args = { [1] = "Lift" } -- Sesuaikan dengan Remote Event game
+            game:GetService("ReplicatedStorage").Remotes.AddStrength:FireServer(unpack(args))
+            task.wait(0.1)
+         end
+      end)
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "Auto Glitch (Animation Cancel)",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AutoGlitch = Value
+      task.spawn(function()
+         while getgenv().AutoGlitch do
+            -- Logika Glitch: Biasanya spam unequip/equip tool
+            local hum = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            hum:UnequipTools()
+            task.wait()
+            -- Masukkan item pertama di backpack ke tangan
+         end
+      end)
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "Auto Glitch v2 (Fast Mode)",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AutoGlitchV2 = Value
+      -- Logika v2 lebih cepat tanpa wait
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "Auto Rebirth",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AutoRebirth = Value
+      task.spawn(function()
+         while getgenv().AutoRebirth do
+            game:GetService("ReplicatedStorage").Remotes.RebirthRemote:FireServer()
+            task.wait(1)
+         end
+      end)
+   end,
+})
+
+-- [ PLAYER TAB ] --
+local PlayerDropdown = PlayerTab:CreateDropdown({
+   Name = "Select Player",
+   Options = {}, 
+   Callback = function(Option)
+      getgenv().SelectedPlayer = Option
+   end,
+})
+
+-- Update Dropdown Pemain
+task.spawn(function()
+    while task.wait(5) do
+        local players = {}
+        for _, v in pairs(game.Players:GetPlayers()) do
+            table.insert(players, v.Name)
+        end
+        PlayerDropdown:Refresh(players)
+    end
+end)
+
+PlayerTab:CreateButton({
+   Name = "Kill Selected Player",
+   Callback = function()
+      local target = game.Players:FindFirstChild(getgenv().SelectedPlayer)
+      if target and target.Character then
+          game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame
+      end
+   end,
+})
+
+PlayerTab:CreateToggle({
+   Name = "Auto Kill Player",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AutoKill = Value
+      -- Logika looping teleport ke player lain
+   end,
+})
+
+-- [ MISC TAB ] --
+MiscTab:CreateDropdown({
+   Name = "Select Eggs",
+   Options = {"Common Pets Lucky", "Rare Pets Lucky", "Legendary Pets Lucky", "Epic Pets Lucky", "Master Pets Lucky", "Mythic Pets Lucky"},
+   CurrentOption = "Common Pets Lucky",
+   Callback = function(Option)
+      getgenv().SelectedEgg = Option
+   end,
+})
+
+MiscTab:CreateToggle({
+   Name = "Auto Open Eggs",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AutoEgg = Value
+      task.spawn(function()
+         while getgenv().AutoEgg do
+            game:GetService("ReplicatedStorage").Remotes.OpenEgg:FireServer(getgenv().SelectedEgg)
+            task.wait(0.5)
+         end
+      end)
+   end,
+})
+
+MiscTab:CreateToggle({
+   Name = "Auto Sell",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AutoSell = Value
+      -- Teleport ke area sell atau fire remote sell
+   end,
+})
+
+-- [ QUEST TAB ] --
+QuestTab:CreateToggle({
+   Name = "Anti AFK",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AntiAFK = Value
+      local vu = game:GetService("VirtualUser")
+      game:GetService("Players").LocalPlayer.Idled:Connect(function()
+         if getgenv().AntiAFK then
+            vu:Button2Down(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+            wait(1)
+            vu:Button2Up(Vector2.new(0,0),workspac
